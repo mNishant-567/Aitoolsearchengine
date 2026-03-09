@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Tool Purpose Recommendation Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --card: #1a1a24;
+      --border: #2a2a3a;
+      --accent: #4e73df;
+      --accent2: #1cc88a;
+      --text: #e8e8f0;
+      --muted: #7878a0;
+      --tag-bg: #1e1e2e;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px; left: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(78,115,223,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -200px; right: -200px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(28,200,138,0.10) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 52px 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+      animation: fadeDown 0.7s ease both;
+    }
+
+    .eyebrow {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #e8e8f0 30%, #4e73df);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 14px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 300;
+      max-width: 460px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Search area */
+    .search-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 36px;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 380px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 16px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    #purpose {
+      width: 100%;
+      padding: 14px 16px 14px 46px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    #purpose:focus { border-color: var(--accent); }
+    #purpose::placeholder { color: var(--muted); }
+
+    #categoryFilter {
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      min-width: 160px;
+    }
+    #categoryFilter:focus { border-color: var(--accent); }
+    #categoryFilter option { background: var(--surface); }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      padding: 14px 24px;
+      border: none;
+      border-radius: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-search {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-search:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    .btn-clear {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-clear:hover { border-color: #e74c3c; color: #e74c3c; }
+
+    /* Filter chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 40px;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+
+    .chip {
+      padding: 8px 18px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--text); }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Stats bar */
+    .stats-bar {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      animation: fadeUp 0.7s 0.25s ease both;
+    }
+    .stats-bar span { color: var(--accent2); font-weight: 600; }
+
+    /* Grid */
+    #result {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+      overflow: hidden;
+      text-align: left;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(78,115,223,0.05), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 40px rgba(78,115,223,0.15);
+    }
+    .card:hover::before { opacity: 1; }
+
+    .card-icon { font-size: 2rem; margin-bottom: 14px; display: block; }
+    .card-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 16px;
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tag {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--tag-bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .card-rating {
+      position: absolute;
+      top: 20px; right: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fbbf24;
+    }
+    .card-link {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--accent2);
+      text-decoration: none;
+      font-weight: 500;
+      margin-top: 4px;
+      transition: opacity 0.2s;
+    }
+    .card-link:hover { opacity: 0.7; }
+
+    .no-results {
+      text-align: center;
+      padding: 60px 0;
+      color: var(--muted);
+      grid-column: 1/-1;
+    }
+    .no-results span { font-size: 2.5rem; display: block; margin-bottom: 12px; }
+
+    /* Modal */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px;
+      max-width: 520px;
+      width: 100%;
+      position: relative;
+      transform: translateY(20px);
+      transition: transform 0.25s;
+    }
+    .overlay.open .modal { transform: translateY(0); }
+
+    .modal-close {
+      position: absolute; top: 18px; right: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 18px;
+      transition: all 0.2s;
+    }
+    .modal-close:hover { color: var(--text); border-color: var(--accent); }
+
+    .modal-icon { font-size: 3rem; margin-bottom: 16px; display: block; }
+    .modal-name { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; }
+    .modal-cat { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+    .modal-desc { color: var(--muted); line-height: 1.7; margin-bottom: 20px; font-size: 14.5px; }
+    .modal-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 24px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 14px; font-weight: 500;
+      transition: opacity 0.2s;
+    }
+    .modal-link:hover { opacity: 0.85; }
+    .modal-pros { margin-top: 22px; }
+    .modal-pros h4 { font-family: 'Syne', sans-serif; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .modal-pros ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .modal-pros li { font-size: 13.5px; color: var(--text); display: flex; gap: 8px; }
+    .modal-pros li::before { content: '→'; color: var(--accent2); }
+
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(20px);  } to { opacity:1; transform:translateY(0); } }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <p class="eyebrow">Curated · 2025</p>
+    <h1>AI Tool Recommendation Platform</h1>
+    <p class="subtitle">Find the perfect AI tool for your task. Search by purpose or filter by category.</p>
+  </header>
+
+  <div class="search-area">
+    <div class="search-wrap">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" id="purpose" placeholder="e.g. coding, writing, design..." oninput="recommendTool()" />
+    </div>
+
+    <select id="categoryFilter" onchange="recommendTool()">
+      <option value="all">All Categories</option>
+      <option value="writing">Writing</option>
+      <option value="coding">Coding</option>
+      <option value="design">Design</option>
+      <option value="research">Research</option>
+      <option value="audio">Audio</option>
+      <option value="video">Video</option>
+      <option value="productivity">Productivity</option>
+    </select>
+
+    <div class="btn-group">
+      <button class="btn-search" onclick="recommendTool()">Search</button>
+      <button class="btn-clear" onclick="clearResults()">Clear</button>
+    </div>
+  </div>
+
+  <div class="chips" id="chips"></div>
+  <div class="stats-bar" id="statsBar"></div>
+  <div id="result"></div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <span class="modal-icon" id="mIcon"></span>
+    <div class="modal-name" id="mName"></div>
+    <div class="modal-cat" id="mCat"></div>
+    <div class="modal-desc" id="mDesc"></div>
+    <a href="#" class="modal-link" id="mLink" target="_blank">Visit Tool ↗</a>
+    <div class="modal-pros">
+      <h4>Why use it</h4>
+      <ul id="mPros"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tools = [
+    {
+      name: "ChatGPT", icon: "🤖",
+      description: "Conversational AI for writing, coding, brainstorming, and answering questions.",
+      category: ["writing", "coding", "research"],
+      rating: "4.9",
+      link: "https://chat.openai.com",
+      pros: ["Extremely versatile across tasks", "Large context window", "Code interpreter built-in"]
+    },
+    {
+      name: "GitHub Copilot", icon: "💻",
+      description: "AI-powered code completion that integrates directly into your IDE.",
+      category: ["coding"],
+      rating: "4.7",
+      link: "https://github.com/features/copilot",
+      pros: ["Native IDE integration", "Understands project context", "Supports many languages"]
+    },
+    {
+      name: "Grammarly", icon: "✍️",
+      description: "Improve grammar, tone, and writing clarity with AI suggestions.",
+      category: ["writing"],
+      rating: "4.6",
+      link: "https://grammarly.com",
+      pros: ["Real-time grammar checks", "Tone detection", "Browser extension available"]
+    },
+    {
+      name: "Canva AI", icon: "🎨",
+      description: "Design presentations, posters, and graphics easily with AI assistance.",
+      category: ["design"],
+      rating: "4.7",
+      link: "https://canva.com",
+      pros: ["Drag-and-drop design", "AI image generation", "Thousands of templates"]
+    },
+    {
+      name: "Notion AI", icon: "📝",
+      description: "AI writing and summarization built into Notion pages and databases.",
+      category: ["writing", "research", "productivity"],
+      rating: "4.5",
+      link: "https://notion.so",
+      pros: ["Seamless Notion integration", "Summarizes long docs", "Draft & rewrite in one click"]
+    },
+    {
+      name: "Perplexity AI", icon: "🔍",
+      description: "AI-powered search engine that answers questions with cited sources.",
+      category: ["research"],
+      rating: "4.6",
+      link: "https://perplexity.ai",
+      pros: ["Real-time web access", "Always cites sources", "Conversational follow-ups"]
+    },
+    {
+      name: "ElevenLabs", icon: "🎙️",
+      description: "Ultra-realistic AI voice cloning and text-to-speech synthesis.",
+      category: ["audio"],
+      rating: "4.8",
+      link: "https://elevenlabs.io",
+      pros: ["Most natural AI voices", "Voice cloning from samples", "Multi-language support"]
+    },
+    {
+      name: "Runway ML", icon: "🎬",
+      description: "Generate and edit videos using AI, including text-to-video and inpainting.",
+      category: ["video", "design"],
+      rating: "4.6",
+      link: "https://runwayml.com",
+      pros: ["Text-to-video generation", "Remove video backgrounds", "Professional-grade edits"]
+    },
+    {
+      name: "Midjourney", icon: "🖼️",
+      description: "Generate stunning, photorealistic or artistic images from text prompts.",
+      category: ["design"],
+      rating: "4.8",
+      link: "https://midjourney.com",
+      pros: ["Best aesthetic quality in AI art", "Highly active community", "Fast iteration"]
+    },
+    {
+      name: "v0 by Vercel", icon: "⚡",
+      description: "Generate production-ready React and UI components from plain text prompts.",
+      category: ["coding", "design"],
+      rating: "4.7",
+      link: "https://v0.dev",
+      pros: ["Instant React components", "Tailwind-native output", "One-click deploy to Vercel"]
+    },
+    {
+      name: "Otter.ai", icon: "🦦",
+      description: "AI meeting transcription and note-taking that integrates with Zoom and Meet.",
+      category: ["productivity", "research"],
+      rating: "4.4",
+      link: "https://otter.ai",
+      pros: ["Real-time transcription", "Speaker identification", "Auto meeting summaries"]
+    },
+    {
+      name: "Suno AI", icon: "🎵",
+      description: "Generate full songs with vocals and instruments from a text description.",
+      category: ["audio"],
+      rating: "4.5",
+      link: "https://suno.ai",
+      pros: ["Full song generation", "Many genres supported", "Very easy to use"]
+    }
+  ];
+
+  const categories = ["all", "writing", "coding", "design", "research", "audio", "video", "productivity"];
+  let activeChip = "all";
+
+  // Build chips
+  const chipsEl = document.getElementById("chips");
+  categories.forEach(cat => {
+    const chip = document.createElement("button");
+    chip.className = "chip" + (cat === "all" ? " active" : "");
+    chip.textContent = cat === "all" ? "All" : cat.charAt(0).toUpperCase() + cat.slice(1);
+    chip.addEventListener("click", () => {
+      activeChip = cat;
+      document.getElementById("categoryFilter").value = cat;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      recommendTool();
+    });
+    chipsEl.appendChild(chip);
+  });
+
+  function recommendTool() {
+    const input = document.getElementById("purpose").value.toLowerCase().trim();
+    const selectedCategory = document.getElementById("categoryFilter").value;
+
+    // Sync chip with dropdown
+    activeChip = selectedCategory;
+    document.querySelectorAll(".chip").forEach(c => {
+      c.classList.toggle("active", c.textContent.toLowerCase() === selectedCategory || (selectedCategory === "all" && c.textContent === "All"));
+    });
+
+    const resultDiv = document.getElementById("result");
+    resultDiv.innerHTML = "";
+
+    let matched = tools.filter(tool => {
+      const matchesKeyword = input === "" || 
+        tool.name.toLowerCase().includes(input) ||
+        tool.description.toLowerCase().includes(input) ||
+        tool.category.some(cat => cat.includes(input));
+
+      const matchesCategory = selectedCategory === "all" || tool.category.includes(selectedCategory);
+
+      return matchesKeyword && matchesCategory;
+    });
+
+    // Stats bar
+    document.getElementById("statsBar").innerHTML =
+      `Showing <span>${matched.length}</span> of <span>${tools.length}</span> tools`;
+
+    if (matched.length === 0) {
+      resultDiv.innerHTML = `<div class="no-results"><span>🔭</span>No tools found. Try a different search.</div>`;
+      return;
+    }
+
+    matched.forEach(tool => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <span class="card-icon">${tool.icon}</span>
+        <div class="card-rating">⭐ ${tool.rating}</div>
+        <div class="card-name">${tool.name}</div>
+        <div class="card-desc">${tool.description}</div>
+        <div class="card-tags">${tool.category.map(c => `<span class="tag">${c}</span>`).join("")}</div>
+        <a class="card-link" href="${tool.link}" target="_blank" onclick="event.stopPropagation()">Visit Tool ↗</a>
+      `;
+      card.addEventListener("click", () => openModal(tool));
+      resultDiv.appendChild(card);
+    });
+  }
+
+  function openModal(tool) {
+    document.getElementById("mIcon").textContent = tool.icon;
+    document.getElementById("mName").textContent = tool.name;
+    document.getElementById("mCat").textContent = tool.category.join(" · ");
+    document.getElementById("mDesc").textContent = tool.description;
+    document.getElementById("mLink").href = tool.link;
+    document.getElementById("mPros").innerHTML = tool.pros.map(p => `<li>${p}</li>`).join("");
+    document.getElementById("overlay").classList.add("open");
+  }
+
+  function closeModal() {
+    document.getElementById("overlay").classList.remove("open");
+  }
+
+  document.getElementById("overlay").addEventListener("click", function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") closeModal();
+  });
+
+  function clearResults() {
+    document.getElementById("purpose").value = "";
+    document.getElementById("categoryFilter").value = "all";
+    activeChip = "all";
+    document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.textContent === "All"));
+    recommendTool();
+  }
+
+  // Initial render
+  recommendTool();
+</script>
+</body>
+</html>
